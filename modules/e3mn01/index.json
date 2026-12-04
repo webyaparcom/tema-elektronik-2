@@ -53,6 +53,7 @@
     },
     "girisUrl": "login",
     "hesabimUrl": "hesabim",
+    "favoriUrl": "",
     "hesabimText": {
       "tr": "Hesabım",
       "en": "My Account"
