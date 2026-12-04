@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="/src/mx-ui.css?v=1e0459e3" />
   <link rel="stylesheet" href="/src/material-symbols-outlined.css?v=627a4927" />
   
-  <link rel="stylesheet" href="/src/cookie.css?v=86fd23c5" />
+  <link rel="stylesheet" href="/src/cookie.css?v=6c3fbe06" />
   <link rel="stylesheet" href="/src/swiper-bundle.min.css?v=ca16ef6e" />
   <link rel="shortcut icon" href="/img/icon.png?v=35948801" type="image/png" />
   <link rel="apple-touch-icon" href="/img/icon.png" />
@@ -97,7 +97,7 @@
         "@type": "ImageObject",
         "url": "https://elektronik-2.webyapar.com/img/logo.png"
       },
-      "dateModified": "2026-11-12T07:35:30.236Z",
+      "dateModified": "2026-12-03T21:48:33.641Z",
       "breadcrumb": {
         "@id": "https://elektronik-2.webyapar.com/ar/giyilebilir/#breadcrumb"
       }
@@ -124,7 +124,8 @@
 }
 </script>
   
-<link rel="stylesheet" href="style.css?v=359bd430">
+  <meta name="mx-cerez-simge" content="gizle" />
+<link rel="stylesheet" href="style.css?v=37ac55af">
 </head>
 
 <body>
@@ -146,14 +147,20 @@
       }
     })();
   </script>
-  <div id="header"><div class="h0000-db" id="db-e3db01" role="region" aria-label="تنبيه الموقع التجريبي" data-tone="info" style="--db-bg:var(--mx-site-text, #1b1b1b);--db-fg:var(--mx-site-bg, #ffffff)">
-  <span class="material-symbols-outlined h0000-db-icon" aria-hidden="true">info</span>
-  <p class="h0000-db-text">هذا موقع تجريبي — المحتوى افتراضي ولا يتم تحصيل أي مدفوعات</p>
-  <a class="h0000-db-cta" href="https://webyapar.com/temalar" target="_blank" rel="noopener noreferrer">
-    <span>اطلب هذا القالب</span><span class="mx-visually-hidden"> (يفتح في علامة تبويب جديدة)</span>
-    <span class="material-symbols-outlined mx-flip h0000-db-arrow" aria-hidden="true">arrow_forward</span>
-  </a>
-  
+  <div id="header"><div class="h0000-db" id="db-e3db01" data-tone="info" style="--db-bg:var(--mx-site-text, #1b1b1b);--db-fg:var(--mx-site-bg, #ffffff)" hidden>
+  <div class="h0000-db-kutu" role="dialog" aria-modal="true" aria-labelledby="db-e3db01-b" aria-describedby="db-e3db01-m" aria-label="تنبيه الموقع التجريبي">
+    <span class="material-symbols-outlined h0000-db-icon" aria-hidden="true">info</span>
+    <p class="h0000-db-baslik" id="db-e3db01-b">موقع تجريبي</p>
+    <p class="h0000-db-text" id="db-e3db01-m">هذا موقع تجريبي — المحتوى افتراضي ولا يتم تحصيل أي مدفوعات</p>
+    <div class="h0000-db-eylem">
+      <button type="button" class="h0000-db-ok" data-db-ok>فهمت</button>
+      <a class="h0000-db-cta" href="https://webyapar.com/temalar" target="_blank" rel="noopener noreferrer">
+        <span>اطلب هذا القالب</span><span class="mx-visually-hidden"> (يفتح في علامة تبويب جديدة)</span>
+        <span class="material-symbols-outlined mx-flip h0000-db-arrow" aria-hidden="true">arrow_forward</span>
+      </a>
+      
+    </div>
+  </div>
 </div>
 <script defer src="https://webyapar.com/api/portal/tema-hata.js"></script>
 
@@ -164,65 +171,84 @@
     if (!kok) {
       return;
     }
-    var itilenler = [];
-    var gorulen = [];
+    var ANAHTAR = "mx-demo-onay";
+    var CEREZ = "mx_demo_onay";
 
-    function ustaTasi() {
-      var govde = document.body;
-      if (!govde || kok.parentNode === govde) {
+    function webyaparMi(host) {
+      host = String(host || "").toLowerCase();
+      return host === "webyapar.com" || host === "www.webyapar.com";
+    }
+    function hostAl(adres) {
+      try { return new URL(adres).hostname; } catch (e) { return ""; }
+    }
+    function webyaparIcinde() {
+      if (webyaparMi(location.hostname)) {
+        return true;
+      }
+      var cercevede = false;
+      try { cercevede = window.self !== window.top; } catch (e) { cercevede = true; }
+      if (!cercevede) {
+        return false;
+      }
+      var atalar = location.ancestorOrigins;
+      if (atalar && atalar.length) {
+        for (var i = 0; i < atalar.length; i++) {
+          if (webyaparMi(hostAl(atalar[i]))) { return true; }
+        }
+      }
+      return webyaparMi(hostAl(document.referrer));
+    }
+    function onayliMi() {
+      try { if (localStorage.getItem(ANAHTAR) === "1") { return true; } } catch (e) {}
+      return document.cookie.split(/;\s*/).indexOf(CEREZ + "=1") !== -1;
+    }
+    function onayla() {
+      try { localStorage.setItem(ANAHTAR, "1"); } catch (e) {}
+      var alan = /(^|\.)webyapar\.com$/i.test(location.hostname) ? "; domain=.webyapar.com" : "";
+      document.cookie = CEREZ + "=1; max-age=31536000; path=/; SameSite=Lax" + alan + (location.protocol === "https:" ? "; Secure" : "");
+    }
+
+    if (webyaparIcinde() || onayliMi()) {
+      kok.parentNode.removeChild(kok);
+      return;
+    }
+
+    var ok = kok.querySelector("[data-db-ok]");
+    var onceki = document.activeElement;
+    if (document.body && kok.parentNode !== document.body) {
+      document.body.appendChild(kok);
+    }
+    kok.hidden = false;
+    var eskiTasma = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+
+    function kapat() {
+      onayla();
+      document.documentElement.style.overflow = eskiTasma;
+      document.removeEventListener("keydown", tus, true);
+      if (kok.parentNode) { kok.parentNode.removeChild(kok); }
+      if (onceki && onceki.focus) { try { onceki.focus(); } catch (e) {} }
+    }
+    function tus(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        kapat();
         return;
       }
-      var ilk = document.getElementById("header");
-      if (ilk && ilk.parentNode === govde) {
-        govde.insertBefore(kok, ilk);
-      } else {
-        govde.insertBefore(kok, govde.firstChild);
+      if (e.key !== "Tab") {
+        return;
       }
+      var odak = kok.querySelectorAll("button, a[href]");
+      if (!odak.length) { return; }
+      var ilk = odak[0], son = odak[odak.length - 1];
+      if (e.shiftKey && document.activeElement === ilk) { e.preventDefault(); son.focus(); }
+      else if (!e.shiftKey && document.activeElement === son) { e.preventDefault(); ilk.focus(); }
     }
-
-    function adayMi(el) {
-      if (el === kok || kok.contains(el) || el.nodeType !== 1) {
-        return false;
-      }
-      var cs = window.getComputedStyle(el);
-      if ((cs.position !== "fixed" && cs.position !== "sticky") || cs.display === "none") {
-        return false;
-      }
-      
-      return parseFloat(cs.top) === 0 && el.offsetHeight > 0 && el.offsetHeight <= 200;
+    if (ok) {
+      ok.addEventListener("click", kapat);
+      setTimeout(function () { ok.focus(); }, 50);
     }
-
-    function it() {
-      var h = kok.offsetHeight;
-      document.documentElement.style.setProperty("--mx-demo-bandi-h", h + "px");
-      var liste = document.querySelectorAll("#header *, body > *");
-      for (var i = 0; i < liste.length; i++) {
-        var el = liste[i];
-        if (gorulen.indexOf(el) !== -1) {
-          continue;
-        }
-        if (adayMi(el)) {
-          gorulen.push(el);
-          itilenler.push(el);
-        }
-      }
-      for (var j = 0; j < itilenler.length; j++) {
-        itilenler[j].style.top = h + "px";
-      }
-    }
-
-    ustaTasi();
-    it();
-    window.addEventListener("load", function () {
-      ustaTasi();
-      it();
-      setTimeout(it, 400);
-      setTimeout(it, 1500);
-    });
-    window.addEventListener("resize", it);
-    if (window.ResizeObserver) {
-      new window.ResizeObserver(it).observe(kok);
-    }
+    document.addEventListener("keydown", tus, true);
   })();
 </script>
 <header class="h0001-site-header">
@@ -244,7 +270,7 @@
         <img src="/img/logo-ust.png?v=5405f7ba" alt="VoltBazaar Logo" class="h0001-logo" loading="lazy" />
       </a>
 
-      <div class="h0001-search-box">
+      <div class="h0001-search-box" data-mx-arama="[[&quot;الحواسيب والإكسسوارات&quot;,&quot;/ar/bilgisayar/&quot;],[&quot;القابلة للارتداء&quot;,&quot;/ar/giyilebilir/&quot;],[&quot;الصوت&quot;,&quot;/ar/ses/&quot;],[&quot;ضمان ممتد +1 سنة&quot;,&quot;/ar/uzatilmis-garanti-1-yil/&quot;],[&quot;سوار لياقة ذكي&quot;,&quot;/ar/akilli-bileklik/&quot;],[&quot;طقم صوت: سماعات + مكبر صوت&quot;,&quot;/ar/ses-seti-kulaklik-hoparlor/&quot;],[&quot;لوحة مفاتيح ميكانيكية&quot;,&quot;/ar/mekanik-klavye/&quot;],[&quot;شاحن متنقل 20,000 مللي أمبير&quot;,&quot;/ar/powerbank-20000/&quot;],[&quot;حاسوب محمول نحيف 14 بوصة&quot;,&quot;/ar/ince-dizustu-bilgisayar/&quot;],[&quot;ساعة ذكية&quot;,&quot;/ar/akilli-saat/&quot;],[&quot;مكبر صوت محمول&quot;,&quot;/ar/tasinabilir-hoparlor/&quot;],[&quot;سماعات لاسلكية&quot;,&quot;/ar/kablosuz-kulaklik/&quot;]]" data-mx-arama-yok="لا توجد نتائج">
         <span class="material-symbols-outlined h0001-search-icon" aria-hidden="true"
           >search</span
         >
@@ -253,12 +279,6 @@
       </div>
 
       <div class="h0001-user-buttons">
-        <button>
-          <span class="material-symbols-outlined h0001-icon-favori" aria-hidden="true"
-            >favorite</span
-          >
-          المفضلة
-        </button>
         <button type="button" onclick="window.location.href='/ar/sepetim/'">
           <span class="material-symbols-outlined h0001-icon-sepet" aria-hidden="true"
             >shopping_cart</span
@@ -266,21 +286,9 @@
           السلة
           <span class="h0001-mxbadge" data-mx-sepet-sayi data-mx-bos="1" aria-label="عدد المنتجات في السلة">0</span>
         </button>
-        <button type="button" data-mx-uye-goster="misafir" onclick="window.location.href='/ar/login/'">
-          <span class="material-symbols-outlined h0001-icon-giris" aria-hidden="true"
-            >person</span
-          >
-          دخول
-        </button>
-        <button type="button" data-mx-uye-goster="giris" style="display: none" onclick="window.location.href='/ar/hesabim/'">
-          <span class="material-symbols-outlined h0001-icon-giris" aria-hidden="true"
-            >manage_accounts</span
-          >
-          حسابي
-        </button>
-        <button type="button" class="h0001-mxcikis" data-mx-uye-goster="giris" data-mx-cikis style="display: none" aria-label="تسجيل الخروج" title="تسجيل الخروج">
-          <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-        </button>
+        
+        
+        
       </div>
     </div>
   </div>
@@ -290,13 +298,13 @@
     <div class="h0001-container h0001-nav-container">
       <div class="h0001-category-wrapper">
         <div class="h0001-cat-btn-wrapper">
-          <button class="h0001-cat-btn">
+          <button type="button" class="h0001-cat-btn" aria-expanded="false" data-mx-kat-dugme onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')==='true'?'false':'true')">
             <span class="material-symbols-outlined" aria-hidden="true">grid_view</span> كل الفئات
           </button>
           <div class="h0001-cat-dropdown">
             <ul>
               <li class="h0001-has-submenu"><a href="/ar/ses/">الصوت</a><ul class="h0001-submenu"><li><a href="/ar/kablosuz-kulaklik/">سماعات لاسلكية</a></li><li><a href="/ar/tasinabilir-hoparlor/">مكبر صوت محمول</a></li><li><a href="/ar/ses-seti-kulaklik-hoparlor/">طقم صوت: سماعات + مكبر صوت</a></li></ul></li><li class="h0001-has-submenu"><a href="/ar/giyilebilir/">القابلة للارتداء</a><ul class="h0001-submenu"><li><a href="/ar/akilli-saat/">ساعة ذكية</a></li><li><a href="/ar/akilli-bileklik/">سوار لياقة ذكي</a></li></ul></li><li class="h0001-has-submenu"><a href="/ar/bilgisayar/">الحواسيب والإكسسوارات</a><ul class="h0001-submenu"><li><a href="/ar/ince-dizustu-bilgisayar/">حاسوب محمول نحيف 14 بوصة</a></li><li><a href="/ar/powerbank-20000/">شاحن متنقل 20,000 مللي أمبير</a></li><li><a href="/ar/mekanik-klavye/">لوحة مفاتيح ميكانيكية</a></li><li><a href="/ar/uzatilmis-garanti-1-yil/">ضمان ممتد +1 سنة</a></li></ul></li>
-              <li class="h0001-view-all"><button>+ عرض الكل</button></li>
+              <li class="h0001-view-all"><button type="button" onclick="window.location.href='/ar/urunler/'">+ عرض الكل</button></li>
             </ul>
           </div>
         </div>
@@ -334,21 +342,21 @@
     }
   });
 </script>
-</div>
+<script>(function(){function n(s){return String(s||'').toLocaleLowerCase('tr').replace(/\u0131/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}function b(k){if(k.getAttribute('data-mx-arama-bagli'))return;k.setAttribute('data-mx-arama-bagli','1');var i=k.querySelector('input'),d=k.querySelector('button');if(!i)return;var v=[];try{v=JSON.parse(k.getAttribute('data-mx-arama')||'[]');}catch(e){v=[];}var u=document.createElement('ul');u.hidden=true;u.setAttribute('aria-live','polite');u.style.cssText='position:absolute;top:100%;left:0;right:0;z-index:1000;margin:6px 0 0;padding:6px 0;list-style:none;background:#fff;color:#1b1b1b;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:320px;overflow:auto;text-align:start;font-size:14px;line-height:1.4';if(getComputedStyle(k).position==='static')k.style.position='relative';k.appendChild(u);function c(){u.hidden=true;u.textContent='';}function a(e){if(e)e.preventDefault();var q=n(i.value).trim();if(!q){c();i.focus();return;}var r=[];for(var j=0;j<v.length&&r.length<8;j++){if(n(v[j][0]).indexOf(q)>=0)r.push(v[j]);}u.textContent='';if(!r.length){var l=document.createElement('li');l.textContent=k.getAttribute('data-mx-arama-yok')||'-';l.style.cssText='padding:8px 14px;opacity:.75';u.appendChild(l);}r.forEach(function(x){var l=document.createElement('li'),h=document.createElement('a');h.href=x[1];h.textContent=x[0];h.style.cssText='display:block;padding:8px 14px;color:inherit;text-decoration:none';l.appendChild(h);u.appendChild(l);});u.hidden=false;}if(d)d.addEventListener('click',a);i.addEventListener('keydown',function(e){if(e.key==='Enter')a(e);else if(e.key==='Escape')c();});if(k.tagName==='FORM')k.addEventListener('submit',a);document.addEventListener('click',function(e){if(!k.contains(e.target))c();});}var s=document.querySelectorAll('[data-mx-arama]');for(var j=0;j<s.length;j++)b(s[j]);})();</script><script>document.addEventListener('click',function(e){var b=document.querySelectorAll('[data-mx-kat-dugme][aria-expanded="true"]');for(var i=0;i<b.length;i++){if(!b[i].parentNode.contains(e.target))b[i].setAttribute('aria-expanded','false');}});</script></div>
   <div id="content">
 
-<div class="b0000" id="b0000-vt-e3uv01" data-vt-enh="1">
+<div class="b0000" data-vt-liste id="b0000-vt-e3uv01" data-vt-enh="1" data-mx-kampanyalar="[]">
   <div class="b0000Head">
     <div class="b0000Title">
       <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
-      <h1>كل المنتجات</h1>
+      <h1>القابلة للارتداء</h1>
     </div>
-    <div class="b0000Count"><b class="b0000CountNum">9</b> منتج</div>
+    <div class="b0000Count"><b class="b0000CountNum" data-vt-say>9</b> منتج</div>
   </div>
   <div class="b0000Tools"><label class="b0000Search"><span class="b0000Vh">ابحث عن منتج</span><span class="material-symbols-outlined" aria-hidden="true">search</span><input type="search" data-vt-q placeholder="اسم المنتج أو الفئة…" autocomplete="off" /></label><label class="b0000SortBox"><span class="b0000SortLabel">ترتيب حسب</span><select class="b0000SortSel" data-vt-sort><option value="">الترتيب الموصى به</option><option value="priceAsc">السعر: من الأقل إلى الأعلى</option><option value="priceDesc">السعر: من الأعلى إلى الأقل</option><option value="new">الأحدث أولًا</option></select></label></div>
   <div class="b0000Chips" role="group" aria-label="الكل"><button type="button" class="b0000Chip b0000ChipActive" data-cat="all" aria-pressed="true">الكل<span class="b0000ChipCount">9</span></button><button type="button" class="b0000Chip" data-cat="bilgisayar" aria-pressed="false">الحواسيب والإكسسوارات<span class="b0000ChipCount">4</span></button><button type="button" class="b0000Chip" data-cat="giyilebilir" aria-pressed="false">القابلة للارتداء<span class="b0000ChipCount">2</span></button><button type="button" class="b0000Chip" data-cat="ses" aria-pressed="false">الصوت<span class="b0000ChipCount">3</span></button></div>
   <div class="b0000Grid">
-    <div class="b0000Card" data-category="bilgisayar" data-stock="in_stock" data-price="1290" data-mx-id="harmi2s3ew" data-mx-name="ضمان ممتد +1 سنة" data-mx-price="1290" data-mx-img="/img/elektronik-servis.webp" data-mx-url="/ar/uzatilmis-garanti-1-yil/"><div class="b0000CardImage"><img src="/img/elektronik-servis.webp" alt="ضمان ممتد +1 سنة" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الحواسيب والإكسسوارات</span><a href="/ar/uzatilmis-garanti-1-yil/" class="b0000CardName">ضمان ممتد +1 سنة</a><p class="b0000CardDesc">سنة إضافية من تغطية الخدمة بعد انتهاء ضمان السنتين؛ للحواسيب المحمولة والساعات الذكية.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">1.290 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="harmi2s3ew" data-mx-name="ضمان ممتد +1 سنة" data-mx-price="1290" data-mx-img="/img/elektronik-servis.webp" data-mx-url="/ar/uzatilmis-garanti-1-yil/" aria-label="أضف إلى السلة: ضمان ممتد +1 سنة"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="giyilebilir" data-stock="in_stock" data-price="990" data-mx-id="tohfmydod1" data-mx-name="سوار لياقة ذكي" data-mx-price="990" data-mx-img="/img/elektronik-kategori-2.webp" data-mx-url="/ar/akilli-bileklik/"><div class="b0000CardImage"><img src="/img/elektronik-kategori-2.webp" alt="سوار لياقة ذكي" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">القابلة للارتداء</span><a href="/ar/akilli-bileklik/" class="b0000CardName">سوار لياقة ذكي</a><p class="b0000CardDesc">هيكل نحيف وتتبّع النبض والنوم واهتزاز للإشعارات؛ مقاوم للماء.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">990 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="tohfmydod1" data-mx-name="سوار لياقة ذكي" data-mx-price="990" data-mx-img="/img/elektronik-kategori-2.webp" data-mx-url="/ar/akilli-bileklik/" aria-label="أضف إلى السلة: سوار لياقة ذكي"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="ses" data-stock="in_stock" data-price="4990" data-new="1" data-mx-id="wn1uxfjhxa" data-mx-name="طقم صوت: سماعات + مكبر صوت" data-mx-price="4990" data-mx-img="/img/elektronik-kategori-1.webp" data-mx-url="/ar/ses-seti-kulaklik-hoparlor/"><div class="b0000CardImage"><img src="/img/elektronik-kategori-1.webp" alt="طقم صوت: سماعات + مكبر صوت" loading="lazy" /><div class="b0000Badges"><span class="b0000Badge b0000BadgeNew">جديد</span></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الصوت</span><a href="/ar/ses-seti-kulaklik-hoparlor/" class="b0000CardName">طقم صوت: سماعات + مكبر صوت</a><p class="b0000CardDesc">سماعات لاسلكية ومكبر صوت محمول معًا في علبة واحدة، بسعر أفضل من الشراء المنفصل.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">4.990 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="wn1uxfjhxa" data-mx-name="طقم صوت: سماعات + مكبر صوت" data-mx-price="4990" data-mx-img="/img/elektronik-kategori-1.webp" data-mx-url="/ar/ses-seti-kulaklik-hoparlor/" aria-label="أضف إلى السلة: طقم صوت: سماعات + مكبر صوت"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="bilgisayar" data-stock="in_stock" data-price="2290" data-mx-id="lxr0wi964s" data-mx-name="لوحة مفاتيح ميكانيكية" data-mx-price="2290" data-mx-img="/img/elektronik-urun-klavye.webp" data-mx-url="/ar/mekanik-klavye/"><div class="b0000CardImage"><img src="/img/elektronik-urun-klavye.webp" alt="لوحة مفاتيح ميكانيكية" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الحواسيب والإكسسوارات</span><a href="/ar/mekanik-klavye/" class="b0000CardName">لوحة مفاتيح ميكانيكية</a><p class="b0000CardDesc">تخطيط مدمج 75٪ ومفاتيح هادئة واستخدام سلكي ولاسلكي.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">2.290 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="lxr0wi964s" data-mx-name="لوحة مفاتيح ميكانيكية" data-mx-price="2290" data-mx-img="/img/elektronik-urun-klavye.webp" data-mx-url="/ar/mekanik-klavye/" aria-label="أضف إلى السلة: لوحة مفاتيح ميكانيكية"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="bilgisayar" data-stock="in_stock" data-price="1490" data-mx-id="9s8axir1d1" data-mx-name="شاحن متنقل 20,000 مللي أمبير" data-mx-price="1490" data-mx-img="/img/elektronik-urun-powerbank.webp" data-mx-url="/ar/powerbank-20000/"><div class="b0000CardImage"><img src="/img/elektronik-urun-powerbank.webp" alt="شاحن متنقل 20,000 مللي أمبير" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الحواسيب والإكسسوارات</span><a href="/ar/powerbank-20000/" class="b0000CardName">شاحن متنقل 20,000 مللي أمبير</a><p class="b0000CardDesc">شحن سريع 65 واط ومنفذان USB-C ويشحن الحواسيب المحمولة أيضًا.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">1.490 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="9s8axir1d1" data-mx-name="شاحن متنقل 20,000 مللي أمبير" data-mx-price="1490" data-mx-img="/img/elektronik-urun-powerbank.webp" data-mx-url="/ar/powerbank-20000/" aria-label="أضف إلى السلة: شاحن متنقل 20,000 مللي أمبير"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="bilgisayar" data-stock="in_stock" data-price="28900" data-mx-id="2yyx9l8ni8" data-mx-name="حاسوب محمول نحيف 14 بوصة" data-mx-price="28900" data-mx-img="/img/elektronik-urun-dizustu.webp" data-mx-url="/ar/ince-dizustu-bilgisayar/"><div class="b0000CardImage"><img src="/img/elektronik-urun-dizustu.webp" alt="حاسوب محمول نحيف 14 بوصة" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الحواسيب والإكسسوارات</span><a href="/ar/ince-dizustu-bilgisayar/" class="b0000CardName">حاسوب محمول نحيف 14 بوصة</a><p class="b0000CardDesc">شاشة IPS 14 بوصة وذاكرة 16 جيجابايت وSSD 512 جيجابايت؛ للعمل والدراسة اليومية.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">28.900 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="2yyx9l8ni8" data-mx-name="حاسوب محمول نحيف 14 بوصة" data-mx-price="28900" data-mx-img="/img/elektronik-urun-dizustu.webp" data-mx-url="/ar/ince-dizustu-bilgisayar/" aria-label="أضف إلى السلة: حاسوب محمول نحيف 14 بوصة"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="giyilebilir" data-stock="in_stock" data-price="2790" data-mx-id="irpi8t2l88" data-mx-name="ساعة ذكية" data-mx-price="2790" data-mx-img="/img/elektronik-urun-saat.webp" data-mx-url="/ar/akilli-saat/"><div class="b0000CardImage"><img src="/img/elektronik-urun-saat.webp" alt="ساعة ذكية" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">القابلة للارتداء</span><a href="/ar/akilli-saat/" class="b0000CardName">ساعة ذكية</a><p class="b0000CardDesc">شاشة AMOLED وتتبّع الخطوات والنوم ومقاومة ماء 5 ATM.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">2.790 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="irpi8t2l88" data-mx-name="ساعة ذكية" data-mx-price="2790" data-mx-img="/img/elektronik-urun-saat.webp" data-mx-url="/ar/akilli-saat/" aria-label="أضف إلى السلة: ساعة ذكية"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="ses" data-stock="in_stock" data-price="1990" data-mx-id="0pf5sxfixx" data-mx-name="مكبر صوت محمول" data-mx-price="1990" data-mx-img="/img/elektronik-urun-hoparlor.webp" data-mx-url="/ar/tasinabilir-hoparlor/"><div class="b0000CardImage"><img src="/img/elektronik-urun-hoparlor.webp" alt="مكبر صوت محمول" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الصوت</span><a href="/ar/tasinabilir-hoparlor/" class="b0000CardName">مكبر صوت محمول</a><p class="b0000CardDesc">هيكل مقاوم للماء وصوت 360° وشحن USB-C.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">1.990 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="0pf5sxfixx" data-mx-name="مكبر صوت محمول" data-mx-price="1990" data-mx-img="/img/elektronik-urun-hoparlor.webp" data-mx-url="/ar/tasinabilir-hoparlor/" aria-label="أضف إلى السلة: مكبر صوت محمول"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="ses" data-stock="in_stock" data-price="3490" data-new="1" data-mx-id="yhopsd7ak6" data-mx-name="سماعات لاسلكية" data-mx-price="3490" data-mx-img="/img/elektronik-urun-kulaklik.webp" data-mx-url="/ar/kablosuz-kulaklik/"><div class="b0000CardImage"><img src="/img/elektronik-urun-kulaklik.webp" alt="سماعات لاسلكية" loading="lazy" /><div class="b0000Badges"><span class="b0000Badge b0000BadgeNew">جديد</span></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الصوت</span><a href="/ar/kablosuz-kulaklik/" class="b0000CardName">سماعات لاسلكية</a><p class="b0000CardDesc">عزل ضوضاء نشط وتصميم فوق الأذن قابل للطي.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">3.490 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="yhopsd7ak6" data-mx-name="سماعات لاسلكية" data-mx-price="3490" data-mx-img="/img/elektronik-urun-kulaklik.webp" data-mx-url="/ar/kablosuz-kulaklik/" aria-label="أضف إلى السلة: سماعات لاسلكية"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div>
+    <div class="b0000Card" data-category="bilgisayar" data-stock="in_stock" data-price="1290" data-mx-id="harmi2s3ew" data-mx-name="ضمان ممتد +1 سنة" data-mx-price="1290" data-mx-img="/img/elektronik-servis.webp" data-mx-url="/ar/uzatilmis-garanti-1-yil/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-servis.webp" alt="ضمان ممتد +1 سنة" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الحواسيب والإكسسوارات</span><a href="/ar/uzatilmis-garanti-1-yil/" class="b0000CardName">ضمان ممتد +1 سنة</a><p class="b0000CardDesc">سنة إضافية من تغطية الخدمة بعد انتهاء ضمان السنتين؛ للحواسيب المحمولة والساعات الذكية.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">1.290 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="harmi2s3ew" data-mx-name="ضمان ممتد +1 سنة" data-mx-price="1290" data-mx-img="/img/elektronik-servis.webp" data-mx-url="/ar/uzatilmis-garanti-1-yil/" aria-label="أضف إلى السلة: ضمان ممتد +1 سنة"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="giyilebilir" data-stock="in_stock" data-price="990" data-mx-id="tohfmydod1" data-mx-name="سوار لياقة ذكي" data-mx-price="990" data-mx-img="/img/elektronik-kategori-2.webp" data-mx-url="/ar/akilli-bileklik/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-kategori-2.webp" alt="سوار لياقة ذكي" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">القابلة للارتداء</span><a href="/ar/akilli-bileklik/" class="b0000CardName">سوار لياقة ذكي</a><p class="b0000CardDesc">هيكل نحيف وتتبّع النبض والنوم واهتزاز للإشعارات؛ مقاوم للماء.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">990 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="tohfmydod1" data-mx-name="سوار لياقة ذكي" data-mx-price="990" data-mx-img="/img/elektronik-kategori-2.webp" data-mx-url="/ar/akilli-bileklik/" aria-label="أضف إلى السلة: سوار لياقة ذكي"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="ses" data-stock="in_stock" data-price="4990" data-new="1" data-mx-id="wn1uxfjhxa" data-mx-name="طقم صوت: سماعات + مكبر صوت" data-mx-price="4990" data-mx-img="/img/elektronik-kategori-1.webp" data-mx-url="/ar/ses-seti-kulaklik-hoparlor/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-kategori-1.webp" alt="طقم صوت: سماعات + مكبر صوت" loading="lazy" /><div class="b0000Badges"><span class="b0000Badge b0000BadgeNew">جديد</span></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الصوت</span><a href="/ar/ses-seti-kulaklik-hoparlor/" class="b0000CardName">طقم صوت: سماعات + مكبر صوت</a><p class="b0000CardDesc">سماعات لاسلكية ومكبر صوت محمول معًا في علبة واحدة، بسعر أفضل من الشراء المنفصل.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">4.990 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="wn1uxfjhxa" data-mx-name="طقم صوت: سماعات + مكبر صوت" data-mx-price="4990" data-mx-img="/img/elektronik-kategori-1.webp" data-mx-url="/ar/ses-seti-kulaklik-hoparlor/" aria-label="أضف إلى السلة: طقم صوت: سماعات + مكبر صوت"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="bilgisayar" data-stock="in_stock" data-price="2290" data-mx-id="lxr0wi964s" data-mx-name="لوحة مفاتيح ميكانيكية" data-mx-price="2290" data-mx-img="/img/elektronik-urun-klavye.webp" data-mx-url="/ar/mekanik-klavye/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-urun-klavye.webp" alt="لوحة مفاتيح ميكانيكية" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الحواسيب والإكسسوارات</span><a href="/ar/mekanik-klavye/" class="b0000CardName">لوحة مفاتيح ميكانيكية</a><p class="b0000CardDesc">تخطيط مدمج 75٪ ومفاتيح هادئة واستخدام سلكي ولاسلكي.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">2.290 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="lxr0wi964s" data-mx-name="لوحة مفاتيح ميكانيكية" data-mx-price="2290" data-mx-img="/img/elektronik-urun-klavye.webp" data-mx-url="/ar/mekanik-klavye/" aria-label="أضف إلى السلة: لوحة مفاتيح ميكانيكية"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="bilgisayar" data-stock="in_stock" data-price="1490" data-mx-id="9s8axir1d1" data-mx-name="شاحن متنقل 20,000 مللي أمبير" data-mx-price="1490" data-mx-img="/img/elektronik-urun-powerbank.webp" data-mx-url="/ar/powerbank-20000/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-urun-powerbank.webp" alt="شاحن متنقل 20,000 مللي أمبير" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الحواسيب والإكسسوارات</span><a href="/ar/powerbank-20000/" class="b0000CardName">شاحن متنقل 20,000 مللي أمبير</a><p class="b0000CardDesc">شحن سريع 65 واط ومنفذان USB-C ويشحن الحواسيب المحمولة أيضًا.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">1.490 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="9s8axir1d1" data-mx-name="شاحن متنقل 20,000 مللي أمبير" data-mx-price="1490" data-mx-img="/img/elektronik-urun-powerbank.webp" data-mx-url="/ar/powerbank-20000/" aria-label="أضف إلى السلة: شاحن متنقل 20,000 مللي أمبير"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="bilgisayar" data-stock="in_stock" data-price="28900" data-mx-id="2yyx9l8ni8" data-mx-name="حاسوب محمول نحيف 14 بوصة" data-mx-price="28900" data-mx-img="/img/elektronik-urun-dizustu.webp" data-mx-url="/ar/ince-dizustu-bilgisayar/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-urun-dizustu.webp" alt="حاسوب محمول نحيف 14 بوصة" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الحواسيب والإكسسوارات</span><a href="/ar/ince-dizustu-bilgisayar/" class="b0000CardName">حاسوب محمول نحيف 14 بوصة</a><p class="b0000CardDesc">شاشة IPS 14 بوصة وذاكرة 16 جيجابايت وSSD 512 جيجابايت؛ للعمل والدراسة اليومية.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">28.900 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="2yyx9l8ni8" data-mx-name="حاسوب محمول نحيف 14 بوصة" data-mx-price="28900" data-mx-img="/img/elektronik-urun-dizustu.webp" data-mx-url="/ar/ince-dizustu-bilgisayar/" aria-label="أضف إلى السلة: حاسوب محمول نحيف 14 بوصة"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="giyilebilir" data-stock="in_stock" data-price="2790" data-mx-id="irpi8t2l88" data-mx-name="ساعة ذكية" data-mx-price="2790" data-mx-img="/img/elektronik-urun-saat.webp" data-mx-url="/ar/akilli-saat/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-urun-saat.webp" alt="ساعة ذكية" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">القابلة للارتداء</span><a href="/ar/akilli-saat/" class="b0000CardName">ساعة ذكية</a><p class="b0000CardDesc">شاشة AMOLED وتتبّع الخطوات والنوم ومقاومة ماء 5 ATM.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">2.790 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="irpi8t2l88" data-mx-name="ساعة ذكية" data-mx-price="2790" data-mx-img="/img/elektronik-urun-saat.webp" data-mx-url="/ar/akilli-saat/" aria-label="أضف إلى السلة: ساعة ذكية"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="ses" data-stock="in_stock" data-price="1990" data-mx-id="0pf5sxfixx" data-mx-name="مكبر صوت محمول" data-mx-price="1990" data-mx-img="/img/elektronik-urun-hoparlor.webp" data-mx-url="/ar/tasinabilir-hoparlor/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-urun-hoparlor.webp" alt="مكبر صوت محمول" loading="lazy" /><div class="b0000Badges"></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الصوت</span><a href="/ar/tasinabilir-hoparlor/" class="b0000CardName">مكبر صوت محمول</a><p class="b0000CardDesc">هيكل مقاوم للماء وصوت 360° وشحن USB-C.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">1.990 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="0pf5sxfixx" data-mx-name="مكبر صوت محمول" data-mx-price="1990" data-mx-img="/img/elektronik-urun-hoparlor.webp" data-mx-url="/ar/tasinabilir-hoparlor/" aria-label="أضف إلى السلة: مكبر صوت محمول"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div><div class="b0000Card" data-category="ses" data-stock="in_stock" data-price="3490" data-new="1" data-mx-id="yhopsd7ak6" data-mx-name="سماعات لاسلكية" data-mx-price="3490" data-mx-img="/img/elektronik-urun-kulaklik.webp" data-mx-url="/ar/kablosuz-kulaklik/" data-mx-stok="var"><div class="b0000CardImage"><img src="/img/elektronik-urun-kulaklik.webp" alt="سماعات لاسلكية" loading="lazy" /><div class="b0000Badges"><span class="b0000Badge b0000BadgeNew">جديد</span></div></div><div class="b0000CardInfo"><span class="b0000CardCat">الصوت</span><a href="/ar/kablosuz-kulaklik/" class="b0000CardName">سماعات لاسلكية</a><p class="b0000CardDesc">عزل ضوضاء نشط وتصميم فوق الأذن قابل للطي.</p><div class="b0000CardBottom"><div class="b0000CardPrice"><span class="b0000Price">3.490 ₺</span></div><button type="button" class="b0000AddCart" onclick="b0000AddCart(this, event)" data-mx-id="yhopsd7ak6" data-mx-name="سماعات لاسلكية" data-mx-price="3490" data-mx-img="/img/elektronik-urun-kulaklik.webp" data-mx-url="/ar/kablosuz-kulaklik/" aria-label="أضف إلى السلة: سماعات لاسلكية"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span><span>أضف إلى السلة</span></button></div></div></div>
   </div>
   <div class="b0000Empty" data-vt-empty role="status" hidden><p>لم يتم العثور على منتجات مطابقة لبحثك.</p><button type="button" class="b0000Chip" data-vt-reset>مسح عوامل التصفية</button></div>
 </div>
@@ -1125,15 +1133,15 @@ function b0000AddCart(btn, ev) {
   <p class="f0003-dk-text">تم إعداد هذا العرض التجريبي بواسطة <bdi class="f0003-dk-brand" dir="ltr">Webyapar</bdi> — <a class="f0003-dk-cta" href="https://webyapar.com/temalar#elektronik-2" target="_blank" rel="noopener noreferrer"><span>اطلب هذا القالب</span><span class="mx-visually-hidden"> (يفتح في علامة تبويب جديدة)</span><span class="material-symbols-outlined mx-flip f0003-dk-arrow" aria-hidden="true">arrow_forward</span></a></p>
 </div>
 
-<nav class="wm-yasal" aria-label="الشركة والشؤون القانونية" style="box-sizing:border-box;width:100%;max-width:100%;padding:12px 16px;background:var(--mx-site-bg, #0D1117);color:var(--mx-site-text, #ffffff);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere"><strong style="color:var(--mx-site-text, #ffffff)">الشركة والشؤون القانونية</strong><a href="/ar/misyon/" style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">المهمة</a><a href="/ar/vizyon/" style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">الرؤية</a><a href="/ar/kalitepolitikamiz/" style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">سياسة الجودة</a><a href="/ar/cerez-politikasi/" style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">سياسة ملفات تعريف الارتباط</a></nav></div>
+<nav class="wm-yasal" aria-label="الشركة والشؤون القانونية" style="box-sizing:border-box;width:100%;max-width:100%;padding:12px 16px;background:var(--mx-site-bg, #0D1117);color:var(--mx-site-text, #ffffff);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere"><strong style="color:var(--mx-site-text, #ffffff)">الشركة والشؤون القانونية</strong><a href="/ar/misyon/" style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">المهمة</a><a href="/ar/vizyon/" style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">الرؤية</a><a href="/ar/kalitepolitikamiz/" style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">سياسة الجودة</a><a href="/ar/cerez-politikasi/" style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">سياسة ملفات تعريف الارتباط</a><a href="#" role="button" class="wm-cerez-tercih" data-mx-cerez-tercih style="color:var(--mx-site-text, #ffffff);padding:6px 0;text-decoration:underline;min-width:0">تفضيلات ملفات تعريف الارتباط</a></nav></div>
 
   
 
   <script defer src="/src/swiper-bundle.min.js"></script>
   <script defer src="/src/mx-ui.js?v=7c1713d5"></script>
-  <script defer src="/src/mx-store.js?v=76e4af87"></script>
+  <script defer src="/src/mx-store.js?v=f12466fe"></script>
   <script defer type="text/javascript" src="/src/js.js?v=b2eba89f"></script>
-  <script defer src="/src/cookie.js?v=120cf97b"></script>
+  <script defer src="/src/cookie.js?v=2d1346e5"></script>
 
 </body>
 
